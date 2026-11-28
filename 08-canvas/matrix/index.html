@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>The Matrix</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+
+    <nav>
+        <ul class="menu">
+            <li>VIDEO</li>
+            <li>CHARACTERS</li>
+            <li>COMICS</li>
+            <li>MOVIES</li>
+            <li>GAMES</li>
+            <li>NEWS</li>
+            <li>MORE</li>
+        </ul>
+    </nav>
+
+    <!-- Canvas для анімації Matrix -->
+    <canvas id="canvas1" width="1000" height="500"></canvas>
+
+    <div class="headline">
+        <h2>
+            The Matrix 4: Cast, release date,
+            plot and everything you need to know
+        </h2>
+
+        <p>
+            The Matrix 4 wasn't meant to come out till 2022,
+            but in a surprising move, considering all the delays,
+            it was brought forward to December 21, 2021.
+        </p>
+    </div>
+
+    <!-- Слайдер -->
+    <div class="slider">
+
+        <button class="sliderButton" id="leftButton">
+            <img src="left-arrow.png" alt="Previous">
+        </button>
+
+        <canvas id="canvas2" width="410" height="225"></canvas>
+
+        <button class="sliderButton" id="rightButton">
+            <img src="right-arrow.png" alt="Next">
+        </button>
+
+    </div>
+
+</header>
+
+<script src="matrix.js"></script>
+
+</body>
+</html>

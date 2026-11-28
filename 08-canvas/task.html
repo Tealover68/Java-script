@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Практична робота — JavaScript: Canvas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-white text-gray-800 w-full antialiased">
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- 1. Заголовок сторінки -->
+        <header class="bg-gray-200 border border-gray-300 rounded-2xl shadow-sm px-6 py-5 sm:px-8 mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">JavaScript: Робота з елементом Canvas</h1>
+            <p class="text-gray-600">Практичне заняття: створення анімованого фону «Матриця» та інтерактивного слайдера зображень за допомогою 2D-контексту Canvas.</p>
+        </header>
+
+        <!-- 2. Вихідні дані -->
+        <section class="mb-10">
+            <h2 class="text-xl font-semibold text-gray-700 mb-4">Вихідні дані</h2>
+            <p class="text-sm text-gray-600 mb-4">Створіть робочу папку проєкту, підготуйте необхідні зображення (<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded font-mono">left-arrow.png</code>, <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded font-mono">right-arrow.png</code> та слайди <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded font-mono">1.jpg</code> – <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded font-mono">6.png</code>), скопіюйте базові файли розмітки та стилів, а логіку реалізуйте самостійно у файлі <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded font-mono">javacod.js</code>.</p>
+
+            <div class="space-y-4">
+                <!-- Блок HTML -->
+                <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <span class="font-semibold text-gray-900">Базовий HTML-код (index.html)</span>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="toggleCode('html-block', this)" class="bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg px-4 py-2 text-sm font-medium transition">
+                                Показати код
+                            </button>
+                            <button type="button" onclick="copyCode('html-code', this)" class="bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg px-4 py-2 text-sm font-medium transition">
+                                Копіювати
+                            </button>
+                        </div>
+                    </div>
+                    <div id="html-block" class="hidden mt-4">
+                        <pre class="bg-gray-900 text-gray-100 rounded-lg p-4 text-sm font-mono overflow-x-auto"><code id="html-code">&lt;!DOCTYPE html&gt;
+&lt;html lang="uk"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+
+    &lt;title&gt;The Matrix&lt;/title&gt;
+
+    &lt;link rel="stylesheet" href="style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+&lt;header&gt;
+
+    &lt;nav&gt;
+        &lt;ul class="menu"&gt;
+            &lt;li&gt;VIDEO&lt;/li&gt;
+            &lt;li&gt;CHARACTERS&lt;/li&gt;
+            &lt;li&gt;COMICS&lt;/li&gt;
+            &lt;li&gt;MOVIES&lt;/li&gt;
+            &lt;li&gt;GAMES&lt;/li&gt;
+            &lt;li&gt;NEWS&lt;/li&gt;
+            &lt;li&gt;MORE&lt;/li&gt;
+        &lt;/ul&gt;
+    &lt;/nav&gt;
+
+    &lt;!-- Canvas для анімації Matrix --&gt;
+    &lt;canvas id="canvas1" width="1000" height="500"&gt;&lt;/canvas&gt;
+
+    &lt;div class="headline"&gt;
+        &lt;h2&gt;
+            The Matrix 4: Cast, release date,
+            plot and everything you need to know
+        &lt;/h2&gt;
+
+        &lt;p&gt;
+            The Matrix 4 wasn't meant to come out till 2022,
+            but in a surprising move, considering all the delays,
+            it was brought forward to December 21, 2021.
+        &lt;/p&gt;
+    &lt;/div&gt;
+
+    &lt;!-- Слайдер --&gt;
+    &lt;div class="slider"&gt;
+
+        &lt;button class="sliderButton" id="leftButton"&gt;
+            &lt;img src="left-arrow.png" alt="Previous"&gt;
+        &lt;/button&gt;
+
+        &lt;canvas id="canvas2" width="410" height="225"&gt;&lt;/canvas&gt;
+
+        &lt;button class="sliderButton" id="rightButton"&gt;
+            &lt;img src="right-arrow.png" alt="Next"&gt;
+        &lt;/button&gt;
+
+    &lt;/div&gt;
+
+&lt;/header&gt;
+
+&lt;script src="javacod.js"&gt;&lt;/script&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+                    </div>
+                </div>
+
+                <!-- Блок CSS -->
+                <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <span class="font-semibold text-gray-900">Базовий CSS-код (style.css)</span>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="toggleCode('css-block', this)" class="bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg px-4 py-2 text-sm font-medium transition">
+                                Показати код
+                            </button>
+                            <button type="button" onclick="copyCode('css-code', this)" class="bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg px-4 py-2 text-sm font-medium transition">
+                                Копіювати
+                            </button>
+                        </div>
+                    </div>
+                    <div id="css-block" class="hidden mt-4">
+                        <pre class="bg-gray-900 text-gray-100 rounded-lg p-4 text-sm font-mono overflow-x-auto"><code id="css-code">@import url('[https://fonts.googleapis.com/css2?family=Antonio&amp;display=swap](https://fonts.googleapis.com/css2?family=Antonio&amp;display=swap)');
+@import url('[https://fonts.googleapis.com/css2?family=Poppins:wght@200&amp;display=swap](https://fonts.googleapis.com/css2?family=Poppins:wght@200&amp;display=swap)');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: black;
+    color: white;
+}
+
+header {
+    position: relative;
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+/* Меню */
+
+.menu {
+    position: relative;
+    z-index: 3;
+
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+
+    list-style-type: none;
+
+    box-shadow:
+        inset 2px 2px 5px rgba(154, 147, 140, 0.5),
+        1px 1px 5px white;
+}
+
+.menu li {
+    padding: 10px;
+
+    color: white;
+
+    font-family: 'Antonio', sans-serif;
+    font-size: 20px;
+}
+
+/* Canvas Matrix */
+
+#canvas1 {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+
+    width: 100%;
+    height: 100%;
+}
+
+/* Основний текст */
+
+.headline {
+    position: absolute;
+    z-index: 2;
+
+    top: 50px;
+    left: 0;
+
+    width: 700px;
+    max-width: 100%;
+
+    padding: 70px;
+
+    background-image: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 1) 50%,
+        rgba(0, 0, 0, 0.8) 80%,
+        rgba(255, 255, 255, 0) 100%
+    );
+}
+
+.headline h2 {
+    color: white;
+
+    font-family: 'Antonio', sans-serif;
+    font-size: 40px;
+
+    width: 470px;
+    max-width: 100%;
+
+    padding-bottom: 10px;
+
+    border-bottom: 4px solid white;
+}
+
+.headline p {
+    color: white;
+
+    font-family: 'Poppins', sans-serif;
+    font-size: 22px;
+
+    width: 470px;
+    max-width: 100%;
+
+    padding-top: 10px;
+}
+
+/* Слайдер */
+
+.slider {
+    position: absolute;
+    z-index: 2;
+
+    top: 160px;
+    right: 50px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    gap: 10px;
+
+    border: 10px solid rgba(0, 0, 0, 0.5);
+}
+
+#canvas2 {
+    width: 410px;
+    height: 225px;
+    max-width: 100%;
+
+    background-color: black;
+
+    box-shadow:
+        0 20px 45px rgba(25, 25, 25, 0.59),
+        0 10px 15px rgba(25, 25, 25, 0.70);
+}
+
+.sliderButton {
+    border: none;
+    background: transparent;
+
+    cursor: pointer;
+}
+
+.sliderButton img {
+    width: 35px;
+    height: 35px;
+    object-fit: contain;
+}
+
+.sliderButton:hover {
+    opacity: 0.7;
+}
+
+@media (max-width: 1100px) {
+    header {
+        min-height: 100vh;
+        padding: 0 20px 50px;
+        overflow: hidden;
+    }
+
+    #canvas1 {
+        width: 100%;
+        height: 100%;
+    }
+
+    .headline {
+        position: relative;
+        top: 0;
+        left: 0;
+        z-index: 1;
+
+        width: 560px;
+        max-width: calc(100% - 40px);
+        margin: 70px auto 0;
+        padding: 45px;
+    }
+
+    .headline h2 {
+        font-size: 32px;
+    }
+
+    .headline p {
+        font-size: 18px;
+    }
+
+    .slider {
+        position: relative;
+        top: auto;
+        right: auto;
+        z-index: 1;
+
+        width: max-content;
+        max-width: 100%;
+        margin: 30px auto 0;
+    }
+
+    #canvas2 {
+        width: min(410px, 58vw);
+        height: auto;
+    }
+}
+
+@media (max-width: 600px) {
+    header {
+        padding: 0 20px 40px;
+    }
+
+    .menu li {
+        font-size: 16px;
+        padding: 8px;
+    }
+
+    .headline {
+        width: 100%;
+        max-width: 100%;
+        margin: 20px auto 0;
+        padding: 30px 20px;
+    }
+
+    .headline h2,
+    .headline p {
+        width: 100%;
+    }
+
+    .headline h2 {
+        font-size: 27px;
+    }
+
+    .headline p {
+        font-size: 16px;
+    }
+
+    .slider {
+        width: 100%;
+        max-width: 470px;
+        margin: 30px auto 0;
+        gap: 6px;
+    }
+
+    #canvas2 {
+        width: 100%;
+        height: auto;
+    }
+
+    .sliderButton img {
+        width: 28px;
+        height: 28px;
+    }
+}</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Практичні завдання -->
+        <section>
+            <h2 class="text-xl font-semibold text-gray-700 mb-4">Практичні завдання</h2>
+
+            <div class="space-y-6">
+
+                <!-- Завдання 1 -->
+                <article class="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
+                    <h3 class="text-lg font-bold text-gray-900 mb-4">Завдання 1. Ініціалізація полотна Canvas та підготовка даних для «Матриці»</h3>
+                    <ol class="list-decimal pl-5 space-y-2 text-gray-700 mb-5">
+                        <li>Отримайте посилання на перший елемент <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">&lt;canvas id="canvas1"&gt;</code> зі сторінки та ініціалізуйте його двовимірний контекст малювання за допомогою методу <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">getContext("2d")</code>.</li>
+                        <li>Збережіть ширину та висоту полотна (властивості <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">width</code> та <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">height</code>) в окремі константи для подальших обчислень.</li>
+                        <li>Створіть рядок із набором символів (великі літери кирилиці та цифри від 0 до 9) і перетворіть його на масив окремих символів за допомогою методу <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">split("")</code>.</li>
+                        <li>Задайте константу розміру шрифту (наприклад, <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">11</code> пікселів) та обчисліть кількість вертикальних колонок символів, поділивши ширину полотна на розмір шрифту з округленням униз (<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">Math.floor</code>).</li>
+                        <li>Створіть порожній масив <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">textPosition</code> і за допомогою циклу <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">for</code> заповніть його початковим значенням <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">1</code> для кожної колонки.</li>
+                    </ol>
+                    <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                        <p class="text-sm font-semibold text-gray-900 mb-1">Очікуваний результат:</p>
+                        <p class="text-sm text-gray-700">Скрипт підключається без помилок у консолі браузера; у пам'яті програми підготовлено 2D-контекст, масив символів, розраховано кількість колонок та створено масив початкових координат по осі Y (візуально фонове полотно ще залишається чорним).</p>
+                    </div>
+                </article>
+
+                <!-- Завдання 2 -->
+                <article class="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
+                    <h3 class="text-lg font-bold text-gray-900 mb-4">Завдання 2. Реалізація анімації «Цифровий дощ»</h3>
+                    <ol class="list-decimal pl-5 space-y-2 text-gray-700 mb-5">
+                        <li>Оголосіть функцію <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">drawMatrix()</code>, яка відповідатиме за малювання одного кадру анімації.</li>
+                        <li>На початку функції створіть ефект поступового згасання попередніх кадрів: встановіть напівпрозорий чорний колір заливки <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">rgba(0, 0, 0, 0.05)</code> та зафарбуйте всю площу полотна методом <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">fillRect()</code>.</li>
+                        <li>Встановіть яскраво-зелений колір тексту (<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">#0f0</code>) та задайте шрифт через властивість <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">font</code> з використанням заданого розміру та сімейства <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">system-ui</code>.</li>
+                        <li>У циклі по всіх колонках виберіть випадковий символ із масиву символів (<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">Math.random()</code>) та виведіть його на полотно методом <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">fillText()</code> за координатами <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">x = i * fontSize</code> та <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">y = textPosition[i] * fontSize</code>.</li>
+                        <li>Додайте умову скидання позиції: якщо поточна координата Y вийшла за межі висоти полотна і випадкове число більше <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">0.96</code>, обнуліть <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">textPosition[i]</code>, після чого збільште <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">textPosition[i]</code> на одиницю.</li>
+                        <li>Зацикліть анімацію за допомогою <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">requestAnimationFrame(drawMatrix)</code> в кінці функції та викличте <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">drawMatrix()</code> для запуску.</li>
+                    </ol>
+                    <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                        <p class="text-sm font-semibold text-gray-900 mb-1">Очікуваний результат:</p>
+                        <p class="text-sm text-gray-700">На фоні сторінки зверху вниз безперервно падають потоки зелених символів із плавним згасаючим шлейфом, утворюючи класичний анімований фон «Матриці» позаду заголовка та меню.</p>
+                    </div>
+                </article>
+
+                <!-- Завдання 3 -->
+                <article class="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
+                    <h3 class="text-lg font-bold text-gray-900 mb-4">Завдання 3. Попереднє завантаження та пропорційне малювання слайдів</h3>
+                    <ol class="list-decimal pl-5 space-y-2 text-gray-700 mb-5">
+                        <li>Створіть масив рядків <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">slidesArray</code> з іменами файлів зображень (<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">"1.jpg"</code> ... <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">"6.png"</code>), отримайте посилання на другий <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">&lt;canvas id="canvas2"&gt;</code> і його 2D-контекст.</li>
+                        <li>Оголосіть порожній масив <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">slideImages</code> для збереження об'єктів зображень та змінну індексу поточного слайда <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">slidePosition = 0</code>.</li>
+                        <li>Пройдіться по <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">slidesArray</code> методом <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">forEach</code>: для кожного шляху створіть екземпляр <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">new Image()</code>, призначте <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">src</code>, додайте обробник <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">onload</code> (який викликає функцію малювання слайда, якщо завантажений індекс збігається зі <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">slidePosition</code>), обробник помилок <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">onerror</code> та збережіть зображення в <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">slideImages</code>.</li>
+                        <li>Напишіть функцію <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">drawSlide()</code>: очистіть полотно слайдера методом <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">clearRect()</code> та перевірте, чи поточне зображення успішно завантажилося (<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">image.complete</code> та <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">image.naturalWidth !== 0</code>).</li>
+                        <li>Обчисліть коефіцієнт масштабування через <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">Math.min()</code> відношень ширини та висоти полотна до розмірів картинки, розрахуйте координати центрування <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">x</code> та <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">y</code> і відобразіть слайд методом <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">drawImage()</code>.</li>
+                    </ol>
+                    <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                        <p class="text-sm font-semibold text-gray-900 mb-1">Очікуваний результат:</p>
+                        <p class="text-sm text-gray-700">Після відкриття сторінки в рамці слайдера автоматично з'являється перше зображення з масиву, акуратно вписане по центру полотна зі збереженням оригінальних пропорцій.</p>
+                    </div>
+                </article>
+
+                <!-- Завдання 4 -->
+                <article class="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
+                    <h3 class="text-lg font-bold text-gray-900 mb-4">Завдання 4. Керування перемиканням слайдів за допомогою кнопок</h3>
+                    <ol class="list-decimal pl-5 space-y-2 text-gray-700 mb-5">
+                        <li>Створіть функцію <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">changeSlide(direction)</code>, яка приймає напрямок зсуву (<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">-1</code> для попереднього слайда або <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">1</code> для наступного) і додає його до <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">slidePosition</code>.</li>
+                        <li>Додайте перевірку нижньої та верхньої меж масиву: якщо <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">slidePosition</code> стає меншим за <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">0</code> — зафіксуйте значення <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">0</code>; якщо більшим або рівним довжині масиву <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">slideImages.length</code> — встановіть індекс останнього елемента.</li>
+                        <li>Наприкінці функції <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">changeSlide()</code> викличте <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">drawSlide()</code>, щоб оновити зображення на полотні.</li>
+                        <li>Отримайте посилання на кнопки <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">#leftButton</code> та <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">#rightButton</code> за допомогою <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">document.querySelector()</code>.</li>
+                        <li>Прив'яжіть до обох кнопок слухачі події <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">click</code> (<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">addEventListener</code>), які викликають <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">changeSlide(-1)</code> для лівої стрілки та <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm font-mono">changeSlide(1)</code> для правої.</li>
+                    </ol>
+                    <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                        <p class="text-sm font-semibold text-gray-900 mb-1">Очікуваний результат:</p>
+                        <p class="text-sm text-gray-700">Кліки по кнопках-стрілках ліворуч і праворуч плавно змінюють слайди на полотні. На першому та останньому слайдах гортання коректно зупиняється без виходу за межі масиву.</p>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        function toggleCode(blockId, btn) {
+            const block = document.getElementById(blockId);
+            const isHidden = block.classList.contains('hidden');
+            if (isHidden) {
+                block.classList.remove('hidden');
+                btn.textContent = 'Сховати код';
+            } else {
+                block.classList.add('hidden');
+                btn.textContent = 'Показати код';
+            }
+        }
+
+        function copyCode(codeId, btn) {
+            const codeText = document.getElementById(codeId).textContent;
+            navigator.clipboard.writeText(codeText).then(() => {
+                const originalText = btn.textContent;
+                btn.textContent = 'Скопійовано!';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                }, 1500);
+            });
+        }
+    </script>
+
+</body>
+</html>
