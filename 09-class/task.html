@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Практична робота — JavaScript: Class (Гра «Ghost»)</title>
+	<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="w-full min-h-screen bg-white text-gray-900 font-sans antialiased">
+	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+		<!-- 1. Заголовок сторінки -->
+		<header>
+			<h1 class="text-3xl font-bold text-gray-900 mb-2">JavaScript: Класи (Class) — Розробка 2D-гри «Ghost»</h1>
+			<p class="text-gray-600 mb-8">Практичне завдання на проєктування об’єктно-орієнтованої архітектури браузерної гри на Canvas із використанням класів, успадкування, інкапсуляції та статичних методів.</p>
+		</header>
+
+		<!-- 2. Вихідні дані -->
+		<section class="mb-10">
+			<h2 class="text-xl font-bold text-gray-900 mb-4">Вихідні дані</h2>
+			<p class="text-gray-700 mb-4">Створіть папку проєкту, додайте до неї підпапку <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">images</code> із необхідними спрайтами та фоновими зображеннями, а також скопіюйте базові файли <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">index.html</code> і <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">style.css</code> нижче. Файл <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">ghost.js</code> вам потрібно написати самостійно згідно із завданнями.</p>
+
+			<div class="space-y-4">
+				<!-- Блок HTML -->
+				<div class="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
+					<div class="flex flex-wrap items-center justify-between gap-4">
+						<div>
+							<h3 class="text-lg font-semibold text-gray-900">1. Базовий HTML-код (index.html)</h3>
+							<p class="text-sm text-gray-700">Розмітка сторінки з ігровим контейнером та елементом Canvas розміром 800×600 пікселів.</p>
+						</div>
+						<div class="flex items-center gap-2">
+							<button type="button" data-toggle="html-code-block" class="toggle-btn bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg px-4 py-2 text-sm font-medium transition">Показати код</button>
+							<button type="button" data-copy="html-source" class="copy-btn bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg px-4 py-2 text-sm font-medium transition">Копіювати</button>
+						</div>
+					</div>
+					<div id="html-code-block" class="hidden mt-4">
+						<pre class="bg-gray-900 text-gray-100 rounded-lg overflow-x-auto p-4 text-sm leading-relaxed"><code id="html-source">&lt;!DOCTYPE html&gt;
+&lt;html lang="uk"&gt;
+&lt;head&gt;
+	&lt;meta charset="UTF-8"&gt;
+	&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+	&lt;title&gt;Ghost&lt;/title&gt;
+	&lt;link rel="stylesheet" href="style.css"&gt;
+	&lt;script src="ghost.js" defer&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+	&lt;main class="game-container"&gt;
+		&lt;h1 class="header"&gt;Ghost&lt;/h1&gt;
+		&lt;canvas id="canvas" width="800" height="600"&gt;&lt;/canvas&gt;
+	&lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+					</div>
+				</div>
+
+				<!-- Блок CSS -->
+				<div class="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
+					<div class="flex flex-wrap items-center justify-between gap-4">
+						<div>
+							<h3 class="text-lg font-semibold text-gray-900">2. Базовий CSS-код (style.css)</h3>
+							<p class="text-sm text-gray-700">Стилізація фону сторінки, шрифту Orbitron, ігрового блоку та адаптивного полотна.</p>
+						</div>
+						<div class="flex items-center gap-2">
+							<button type="button" data-toggle="css-code-block" class="toggle-btn bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg px-4 py-2 text-sm font-medium transition">Показати код</button>
+							<button type="button" data-copy="css-source" class="copy-btn bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg px-4 py-2 text-sm font-medium transition">Копіювати</button>
+						</div>
+					</div>
+					<div id="css-code-block" class="hidden mt-4">
+						<pre class="bg-gray-900 text-gray-100 rounded-lg overflow-x-auto p-4 text-sm leading-relaxed"><code id="css-source">@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&amp;display=swap');
+
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+body {
+	min-height: 100vh;
+	background-image: url('images/background-html.jpg');
+	background-size: cover;
+	background-position: center;
+	background-repeat: no-repeat;
+	font-family: 'Orbitron', sans-serif;
+	color: #ffffff;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.game-container {
+	width: min(95vw, 900px);
+	padding: 24px;
+	background-color: rgba(0, 0, 0, 0.6);
+	border-radius: 12px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 16px;
+}
+
+.header {
+	letter-spacing: 3px;
+	text-transform: uppercase;
+}
+
+#canvas {
+	width: 800px;
+	height: 600px;
+	max-width: 100%;
+	height: auto;
+	border: 4px solid #111111;
+	border-radius: 6px;
+	cursor: crosshair;
+	display: block;
+}</code></pre>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- 3. Завдання -->
+		<section>
+			<h2 class="text-xl font-bold text-gray-900 mb-4">Практичні завдання</h2>
+
+			<div class="space-y-6">
+				<!-- Завдання 1 -->
+				<article class="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
+					<h3 class="text-lg font-bold text-gray-900 mb-3">Завдання 1. Базові класи <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">Sprite</code> та <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">Camera</code></h3>
+					<ol class="list-decimal list-inside space-y-2 text-gray-700 mb-5">
+						<li>Створіть файл <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">ghost.js</code> та оголосіть у ньому базовий клас <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">Sprite</code> для роботи з покадровою анімацією зображень (спрайт-листів).</li>
+						<li>Додайте до класу <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">Sprite</code> приватні поля <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#frameX</code> (поточний кадр, початкове значення <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">0</code>) та <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#frameTimer</code> (накопичувач часу, початкове значення <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">0</code>).</li>
+						<li>Реалізуйте конструктор <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">Sprite</code>, який приймає об’єкт налаштувань <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">{ x, y, frameWidth, frameHeight, maxFrames, scale = 1.5, fps = 12 }</code>, зберігає ці параметри у властивостях екземпляра та обчислює інтервал зміни кадру <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">frameInterval</code> у мілісекундах (<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">1000 / fps</code>).</li>
+						<li>Створіть у класі <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">Sprite</code> гетери для обчислення актуальних геометричних параметрів об’єкта з урахуванням масштабу: <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">width</code>, <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">height</code>, <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">centerX</code>, <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">centerY</code>, а також радіус хітбоксу <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">radius</code> (40% від меншої сторони спрайта).</li>
+						<li>Реалізуйте методи <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">resetAnimation()</code> (скидає лічильник кадру та таймер у нуль), <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">updateAnimation(deltaTime)</code> (циклічно перемикає кадри від <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">0</code> до <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">maxFrames - 1</code>) та <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">drawSprite(ctx, image)</code> (перевіряє, чи завантажене зображення, і вирізає потрібний кадр на полотні).</li>
+						<li>Створіть клас <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">Camera</code> із приватними полями <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#x</code>, <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#y</code>, <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#viewportWidth</code>, <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#viewportHeight</code>, <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#worldWidth</code>, <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#worldHeight</code>. Додайте гетери <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">x</code> та <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">y</code>, метод <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">setWorldSize(worldWidth, worldHeight)</code> та метод <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">follow(target)</code>, який центрує камеру на об’єкті та обмежує її зсув межами ігрового світу.</li>
+					</ol>
+					<div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+						<p class="text-sm font-semibold text-gray-900 mb-1">Очікуваний результат</p>
+						<p class="text-sm text-gray-700">Створено два незалежні фундаментні класи: <code class="bg-gray-100 text-gray-800 px-1 py-0.5 rounded text-xs">Sprite</code> вміє обчислювати власний центр і радіус зіткнення, оновлювати номер кадру за часом і малювати фрагмент спрайт-листа; <code class="bg-gray-100 text-gray-800 px-1 py-0.5 rounded text-xs">Camera</code> плавно відстежує центр цільового об’єкта та не виходить за межі карти навіть біля країв екрана.</p>
+					</div>
+				</article>
+
+				<!-- Завдання 2 -->
+				<article class="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
+					<h3 class="text-lg font-bold text-gray-900 mb-3">Завдання 2. Клас гравця <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">Player</code> (успадкування та стани анімації)</h3>
+					<ol class="list-decimal list-inside space-y-2 text-gray-700 mb-5">
+						<li>Оголосіть клас <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">Player</code>, який успадковує базовий клас <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">Sprite</code> за допомогою ключового слова <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">extends</code>.</li>
+						<li>Додайте приватні поля <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#animations</code>, <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#currentState</code> (початково <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">'idle'</code>) та <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#speed</code> (зі значенням <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">280</code> пікселів за секунду).</li>
+						<li>Реалізуйте приватний статичний метод <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">static #loadImage(src)</code>, який створює екземпляр <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">Image</code>, призначає йому шлях <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">src</code> та повертає готовий об’єкт зображення.</li>
+						<li>У конструкторі <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">constructor(x, y)</code> сформуйте словник анімацій для трьох станів: <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">idle</code> (<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">images/idle_hero.png</code>, 43×50, 17 кадрів), <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">runLeft</code> (<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">images/idle_hero_run_left.png</code>, 43×51, 8 кадрів) та <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">runRight</code> (<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">images/idle_hero_run_right.png</code>, 43×51, 8 кадрів). Передайте початкові параметри стану <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">idle</code> у <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">super(...)</code>.</li>
+						<li>Напишіть приватний метод <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#setState(newState)</code>: якщо новий стан збігається з поточним — виходьте з методу; інакше змініть <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#currentState</code>, оновіть <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">frameWidth</code>, <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">frameHeight</code>, <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">maxFrames</code> та викличте <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">this.resetAnimation()</code>.</li>
+						<li>Реалізуйте методи <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">update(target, deltaTime)</code> для плавного руху героя до точки призначення <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">target</code> (використовуючи відстань через <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">Math.hypot</code> та перемикання станів <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">runRight</code> / <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">runLeft</code> / <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">idle</code>) та <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">draw(ctx)</code> для відмальовування поточного стану.</li>
+					</ol>
+					<div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+						<p class="text-sm font-semibold text-gray-900 mb-1">Очікуваний результат</p>
+						<p class="text-sm text-gray-700">Персонаж коректно успадковує механіку анімації від <code class="bg-gray-100 text-gray-800 px-1 py-0.5 rounded text-xs">Sprite</code>, стоїть на місці в анімації спокою (<code class="bg-gray-100 text-gray-800 px-1 py-0.5 rounded text-xs">idle</code>), біжить у напрямку цілі з відповідним поворотом (<code class="bg-gray-100 text-gray-800 px-1 py-0.5 rounded text-xs">runLeft</code> або <code class="bg-gray-100 text-gray-800 px-1 py-0.5 rounded text-xs">runRight</code>) і точно зупиняється по досягненню координат.</p>
+					</div>
+				</article>
+
+				<!-- Завдання 3 -->
+				<article class="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
+					<h3 class="text-lg font-bold text-gray-900 mb-3">Завдання 3. Клас привида <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">Ghost</code> (статичні поля та життєвий цикл)</h3>
+					<ol class="list-decimal list-inside space-y-2 text-gray-700 mb-5">
+						<li>Створіть клас <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">Ghost</code>, успадкований від <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">Sprite</code>.</li>
+						<li>Для оптимізації пам’яті додайте приватне статичне поле <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">static #spriteSheet = null</code> та приватний статичний гетер <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">static get #image()</code>, який завантажує <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">images/ghostRight.png</code> лише один раз при першому зверненні та повертає спільний спрайт-лист для всіх привидів.</li>
+						<li>Додайте приватні поля екземпляра <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#speed</code> та <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#markedForDeletion = false</code>.</li>
+						<li>У конструкторі <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">constructor(worldWidth, worldHeight)</code> викличте <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">super(...)</code> із розмірами кадру 43×50, 11 кадрами, випадковою координатою <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">x</code> у межах ширини карти та стартовою позицією <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">y</code> за нижньою межею карти (<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">worldHeight + frameHeight</code>). Задайте випадкову швидкість руху <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#speed</code> у діапазоні від 20 до 200 пікселів за секунду.</li>
+						<li>Реалізуйте гетер <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">isDeleted</code> та метод <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">markAsDeleted()</code> для керування станом видалення об’єкта.</li>
+						<li>Напишіть методи <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">update(deltaTime)</code> (рухає привида вертикально вгору, позначає його для видалення після виходу за верхню межу екрана та оновлює кадри анімації) та <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">draw(ctx)</code> (передає у <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">drawSprite</code> статичний ресурс <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">Ghost.#image</code>).</li>
+					</ol>
+					<div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+						<p class="text-sm font-semibold text-gray-900 mb-1">Очікуваний результат</p>
+						<p class="text-sm text-gray-700">Привиди з’являються знизу карти у випадкових точках по горизонталі, летять угору з різною швидкістю, використовують єдиний закешований в пам’яті об’єкт зображення та автоматично позначаються для видалення після вильоту за межі ігрового поля.</p>
+					</div>
+				</article>
+
+				<!-- Завдання 4 -->
+				<article class="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
+					<h3 class="text-lg font-bold text-gray-900 mb-3">Завдання 4. Головний контролер гри <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">Game</code> (ігровий цикл, колізії та HUD)</h3>
+					<ol class="list-decimal list-inside space-y-2 text-gray-700 mb-5">
+						<li>Створіть клас <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">Game</code> із приватними полями для елемента полотна (<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#canvas</code>, <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#ctx</code>), фонової карти (<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#background</code>, <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#mapWidth = 1024</code>, <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#mapHeight = 1024</code>), ігрових сутностей (<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#camera</code>, <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#player</code>, <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#ghosts = []</code>, <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#target</code>), рахунку (<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#score = 0</code>) та таймерів (<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#lastTime = 0</code>, <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#spawnTimer = 0</code>, <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#spawnInterval = 900</code>).</li>
+						<li>У конструкторі <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">constructor(canvasId)</code> отримайте контекст малювання, ініціалізуйте камеру, завантажте фонову карту <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">images/map-04.jpg</code> (оновивши розміри світу після події <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">load</code>), розташуйте гравця по центру карти та викличте метод прив’язки подій <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#bindEvents()</code>.</li>
+						<li>У приватному методі <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#bindEvents()</code> додайте обробник кліку миші по <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">canvas</code>: переведіть екранні координати кліку у світові координати карти з урахуванням масштабування елемента та зміщення камери, обмеживши точку призначення <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#target</code> межами карти.</li>
+						<li>Реалізуйте приватні методи <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#spawnGhosts(deltaTime)</code> (додає нового привида кожні 900 мс) та <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#checkCollisions()</code> (перевіряє зіткнення кіл між гравцем і кожним привидом за формулою відстані між центрами; при зіткненні позначає привида для видалення та збільшує <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#score</code> на 1).</li>
+						<li>Напишіть методи <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#update(deltaTime)</code> (оновлює гравця, камеру, привидів, перевіряє колізії та фільтрує масив <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#ghosts</code>), <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#draw()</code> (малює карту, гравця та привидів зі зміщенням камери через <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">ctx.translate</code>, а потім поверх усього викликає <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">#drawScore()</code>) і публічний метод <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">start()</code> із циклом на базі <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">requestAnimationFrame</code>.</li>
+						<li>Після завантаження DOM (<code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">DOMContentLoaded</code>) створіть екземпляр гри <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">new Game('canvas')</code> та запустіть її методом <code class="bg-gray-100 text-gray-800 px-1.5 py-0.5 rounded text-sm">start()</code>.</li>
+					</ol>
+					<div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+						<p class="text-sm font-semibold text-gray-900 mb-1">Очікуваний результат</p>
+						<p class="text-sm text-gray-700">Повноцінна інтерактивна 2D-гра: при кліку по будь-якій точці ігрової карти герой біжить туди, камера стежить за ним по великій карті, знизу регулярно вилітають анімовані привиди, а при дотику до них привиди зникають і лічильник <code class="bg-gray-100 text-gray-800 px-1 py-0.5 rounded text-xs">Score</code> у лівому верхньому куті екрана збільшується.</p>
+					</div>
+				</article>
+			</div>
+		</section>
+	</div>
+
+	<script>
+		document.querySelectorAll('.toggle-btn').forEach((button) => {
+			button.addEventListener('click', () => {
+				const targetId = button.getAttribute('data-toggle');
+				const targetEl = document.getElementById(targetId);
+				if (!targetEl) return;
+
+				const isHidden = targetEl.classList.toggle('hidden');
+				button.textContent = isHidden ? 'Показати код' : 'Сховати код';
+			});
+		});
+
+		document.querySelectorAll('.copy-btn').forEach((button) => {
+			button.addEventListener('click', async () => {
+				const sourceId = button.getAttribute('data-copy');
+				const sourceEl = document.getElementById(sourceId);
+				if (!sourceEl) return;
+
+				try {
+					await navigator.clipboard.writeText(sourceEl.textContent);
+					const originalText = button.textContent;
+					button.textContent = 'Скопійовано!';
+					setTimeout(() => {
+						button.textContent = originalText;
+					}, 2000);
+				} catch (err) {
+					console.error('Не вдалося скопіювати код:', err);
+				}
+			});
+		});
+	</script>
+</body>
+</html>
